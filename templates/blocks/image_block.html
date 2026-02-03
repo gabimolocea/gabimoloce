@@ -1,0 +1,14 @@
+{% load wagtailimages_tags %}
+
+<div class="py-8">
+    <figure class="{% if self.alignment == 'left' %}text-left{% elif self.alignment == 'center' %}text-center{% elif self.alignment == 'right' %}text-right{% else %}{% endif %}">
+        {% if self.alignment == 'full' %}
+            {% image self.image original class="w-full rounded-lg" alt=self.alt_text|default:self.caption %}
+        {% else %}
+            {% image self.image fill-800x600 class="rounded-lg inline-block" alt=self.alt_text|default:self.caption %}
+        {% endif %}
+        {% if self.caption %}
+            <figcaption class="mt-2 text-sm text-gray-600">{{ self.caption }}</figcaption>
+        {% endif %}
+    </figure>
+</div>

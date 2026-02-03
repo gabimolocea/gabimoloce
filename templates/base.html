@@ -1,0 +1,168 @@
+{% load static django_vite navigation_tags settings_tags %}
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>{% block title %}{{ page.title }}{% endblock %} | Portfolio</title>
+    
+    <style>
+        /* Loading spinner - inline styles to show immediately */
+        #page-loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f4f6;
+            border-top: 4px solid #2563eb;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Hide content until loaded */
+        body > *:not(#page-loader) {
+            opacity: 0;
+        }
+        
+        body.loaded #page-loader {
+            display: none;
+        }
+        
+        body.loaded > *:not(#page-loader) {
+            opacity: 1;
+        }
+    </style>
+    
+    {% vite_asset 'frontend/main.js' %}
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="h-full bg-white text-gray-900 antialiased">
+    <div id="page-loader">
+        <div class="spinner"></div>
+    </div>
+    
+    <!-- Responsive Navigation -->
+    <nav x-data="{ mobileMenuOpen: false }" class="border-b border-gray-200 bg-white sticky top-0 z-50">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center gap-3">
+                    {% site_logo as logo %}
+                    <a href="/" class="flex items-center gap-3">
+                        {% if logo %}
+                            <img src="{{ logo.file.url }}" alt="Logo" class="h-8 w-auto">
+                        {% endif %}
+                        <span class="text-xl font-bold text-gray-900">{% site_name %}</span>
+                    </a>
+                </div>
+                
+                <!-- Desktop Navigation -->
+                <div class="hidden md:block">
+                    <div class="flex gap-6 items-center">
+                        {% get_menu_items as menu_items %}
+                        {% for item in menu_items %}
+                            {% if item.trigger_modal %}
+                                <button @click="$dispatch('open-{{ item.trigger_modal }}-modal')"
+                                        type="button"
+                                        class="{% if item.display_as_button %}inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500{% else %}text-gray-600 hover:text-gray-900 transition-colors{% endif %}">
+                                    {{ item.title }}
+                                </button>
+                            {% else %}
+                                <a href="{{ item.url }}" 
+                                   {% if item.open_in_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}
+                                   class="{% if item.display_as_button %}inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500{% else %}text-gray-600 hover:text-gray-900 transition-colors{% endif %}">
+                                    {{ item.title }}
+                                </a>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <!-- Mobile menu button -->
+                <div class="md:hidden">
+                    <button @click="mobileMenuOpen = !mobileMenuOpen" 
+                            type="button" 
+                            class="inline-flex items-center justify-center p-2 rounded-md text-gray-600 hover:text-gray-900 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary"
+                            :aria-expanded="mobileMenuOpen">
+                        <span class="sr-only">Open main menu</span>
+                        <!-- Hamburger icon -->
+                        <svg x-show="!mobileMenuOpen" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                        <!-- Close icon -->
+                        <svg x-show="mobileMenuOpen" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="display: none;">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile menu -->
+        <div x-show="mobileMenuOpen" 
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="opacity-0 -translate-y-1"
+             x-transition:enter-end="opacity-100 translate-y-0"
+             x-transition:leave="transition ease-in duration-150"
+             x-transition:leave-start="opacity-100 translate-y-0"
+             x-transition:leave-end="opacity-0 -translate-y-1"
+             class="md:hidden" 
+             style="display: none;">
+            <div class="px-2 pt-2 pb-3 space-y-1 bg-white border-t border-gray-200">
+                {% get_menu_items as menu_items %}
+                {% for item in menu_items %}
+                    {% if item.trigger_modal %}
+                        <button @click="$dispatch('open-{{ item.trigger_modal }}-modal'); mobileMenuOpen = false"
+                                type="button"
+                                class="{% if item.display_as_button %}w-full inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500{% else %}block w-full text-left px-3 py-2 rounded-md text-base font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-50{% endif %}">
+                            {{ item.title }}
+                        </button>
+                    {% else %}
+                        <a href="{{ item.url }}" 
+                           {% if item.open_in_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}
+                           class="{% if item.display_as_button %}w-full inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500{% else %}block px-3 py-2 rounded-md text-base font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-50{% endif %}">
+                            {{ item.title }}
+                        </a>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+    </nav>
+    
+    {% block content %}{% endblock %}
+    
+    <!-- Subscription Modal -->
+    {% include "includes/subscription_modal.html" %}
+    
+    <script>
+        // Hide loader once page is fully loaded
+        window.addEventListener('load', function() {
+            document.body.classList.add('loaded');
+        });
+        
+        // Fallback: hide loader after max 2 seconds
+        setTimeout(function() {
+            document.body.classList.add('loaded');
+        }, 2000);
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

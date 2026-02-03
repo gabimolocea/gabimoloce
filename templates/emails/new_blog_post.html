@@ -1,0 +1,27 @@
+{% extends "emails/base.html" %}
+
+{% block title %}New Blog Post: {{ post.title }}{% endblock %}
+
+{% block header_title %}New Blog Post{% endblock %}
+
+{% block content %}
+<h2>{{ post.title }}</h2>
+
+{% if post.intro %}
+<p>{{ post.intro }}</p>
+{% endif %}
+
+<p>I just published a new blog post. Here's what it's about:</p>
+
+<div style="text-align: center;">
+    <a href="{{ domain }}{{ post.url }}" class="button">
+        Read Full Post
+    </a>
+</div>
+
+<hr class="divider">
+
+<p style="color: #6b7280; font-size: 14px;">
+    <strong>Published:</strong> {{ post.date|date:"F d, Y" }}
+</p>
+{% endblock %}

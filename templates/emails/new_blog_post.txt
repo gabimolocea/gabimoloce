@@ -1,0 +1,20 @@
+{% block subject %}New Blog Post: {{ post.title }}{% endblock %}
+
+{{ post.title }}
+
+{% if post.intro %}{{ post.intro }}{% endif %}
+
+I just published a new blog post. Check it out:
+
+{{ domain }}{{ post.url }}
+
+---
+
+Published: {{ post.date|date:"F d, Y" }}
+
+---
+
+You're receiving this email because you subscribed to blog post updates.
+Unsubscribe: {{ unsubscribe_url }}
+
+© {% now "Y" %} {{ site_name }}. All rights reserved.

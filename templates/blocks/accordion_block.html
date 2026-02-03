@@ -1,0 +1,40 @@
+{% load wagtailcore_tags %}
+
+<div class="py-8" x-data="revealCards(0)">
+    {% if self.heading %}
+        <h2 class="text-3xl font-bold text-gray-900 mb-6">{{ self.heading }}</h2>
+    {% endif %}
+    <div class="space-y-2">
+        {% for item in self.items %}
+            <div class="border border-gray-200 rounded-lg overflow-hidden">
+                <button 
+                    @click="toggle({{ forloop.counter0 }})"
+                    class="w-full text-left p-4 hover:bg-gray-50 transition-colors flex items-center justify-between"
+                >
+                    <h3 class="text-lg font-semibold text-gray-900">{{ item.title }}</h3>
+                    <svg 
+                        class="w-5 h-5 transition-transform"
+                        :class="{ 'rotate-180': openCards.includes({{ forloop.counter0 }}) }"
+                        fill="none" 
+                        stroke="currentColor" 
+                        viewBox="0 0 24 24"
+                    >
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                    </svg>
+                </button>
+                <div 
+                    x-show="openCards.includes({{ forloop.counter0 }})"
+                    x-transition:enter="transition ease-out duration-200"
+                    x-transition:enter-start="opacity-0 transform scale-95"
+                    x-transition:enter-end="opacity-100 transform scale-100"
+                    x-transition:leave="transition ease-in duration-150"
+                    x-transition:leave-start="opacity-100 transform scale-100"
+                    x-transition:leave-end="opacity-0 transform scale-95"
+                    class="px-4 pb-4 prose max-w-none"
+                >
+                    {{ item.content|richtext }}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>

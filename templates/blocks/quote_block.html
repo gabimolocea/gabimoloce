@@ -1,0 +1,17 @@
+<div class="py-8">
+    <blockquote class="border-l-4 border-primary pl-6 py-4 bg-gray-50 rounded-r-lg">
+        {% if self.show_quotation_marks %}
+            <p class="text-2xl text-gray-900 mb-4">"{{ self.quote }}"</p>
+        {% else %}
+            <p class="text-2xl text-gray-900 mb-4">{{ self.quote }}</p>
+        {% endif %}
+        {% if self.attribution %}
+            <footer class="text-gray-600">
+                <cite class="not-italic font-semibold">{{ self.attribution }}</cite>
+                {% if self.role %}
+                    <span class="block text-sm mt-1">{{ self.role }}</span>
+                {% endif %}
+            </footer>
+        {% endif %}
+    </blockquote>
+</div>

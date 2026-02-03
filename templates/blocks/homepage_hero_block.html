@@ -1,0 +1,85 @@
+<div class="relative bg-white">
+    <div class="flex items-center">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 w-full">
+            <div class="flex flex-col md:flex-row gap-12 md:items-center">
+                <!-- Left Content (40% on desktop) -->
+                <div class="w-full md:w-[40%]">
+                    <h1 class="{{ self.heading_size }} md:{{ self.heading_size }} font-bold {{ self.heading_color }} mb-6 leading-tight">
+                        {{ self.heading }}
+                    </h1>
+                    <p class="text-xl text-gray-600 mb-8 leading-relaxed">
+                        {{ self.subtitle }}
+                    </p>
+
+                    <!-- Email Signup Form -->
+                    <form class="flex flex-col sm:flex-row gap-3 mb-4">
+                        <input 
+                            type="email" 
+                            placeholder="Enter your email" 
+                            class="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            required
+                        >
+                        <button 
+                            type="submit" 
+                            class="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors whitespace-nowrap"
+                        >
+                            {{ self.button_text }}
+                        </button>
+                    </form>
+
+                    <!-- Legal Text -->
+                    <p class="text-sm text-gray-600">
+                        Instant signup. No credit card required. <a href="#terms" class="text-blue-600 hover:underline">Terms of Service</a> and <a href="#privacy" class="text-blue-600 hover:underline">Privacy Policy</a>.
+                    </p>
+                </div>
+
+                <!-- Right Content (60% on desktop, image) -->
+                <div class="w-full md:w-[60%]">
+                    {% if self.image %}
+                    <!-- Image -->
+                    <div class="relative rounded-lg overflow-hidden">
+                        <img 
+                            src="{{ self.image.file.url }}" 
+                            alt="{{ self.image.title }}" 
+                            class="w-full h-auto object-cover"
+                        >
+                    </div>
+                    {% elif self.show_icons %}
+                    <!-- Decorative Icons (fallback) -->
+                    <div class="relative hidden lg:block h-96">
+                        <svg class="absolute inset-0 w-full h-full" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Decorative circles and shapes -->
+                            <circle cx="320" cy="80" r="40" fill="#93c5fd" opacity="0.5"/>
+                            <circle cx="280" cy="140" r="35" fill="#bfdbfe" opacity="0.4"/>
+                            <circle cx="340" cy="160" r="30" fill="#dbeafe" opacity="0.6"/>
+                            
+                            <circle cx="100" cy="200" r="45" fill="#a5f3fc" opacity="0.5"/>
+                            <circle cx="200" cy="240" r="38" fill="#67e8f9" opacity="0.4"/>
+                            
+                            <circle cx="280" cy="300" r="35" fill="#c084fc" opacity="0.5"/>
+                            <circle cx="320" cy="320" r="28" fill="#d8b4fe" opacity="0.4"/>
+                            
+                            <!-- Plus signs -->
+                            <g opacity="0.6" stroke="#3b82f6" stroke-width="2" stroke-linecap="round">
+                                <line x1="240" y1="80" x2="250" y2="80"/>
+                                <line x1="245" y1="75" x2="245" y2="85"/>
+                                
+                                <line x1="260" y1="260" x2="270" y2="260"/>
+                                <line x1="265" y1="255" x2="265" y2="265"/>
+                            </g>
+                        </svg>
+
+                        <!-- Floating text overlay -->
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <div class="text-center">
+                                <div class="text-6xl mb-4">🚀</div>
+                                <p class="text-gray-600 font-medium">Design & Development</p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

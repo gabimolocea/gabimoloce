@@ -1,0 +1,71 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confirm Unsubscribe</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .container {
+            background: #fff;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #111827;
+            margin-bottom: 20px;
+        }
+        p {
+            color: #4b5563;
+            margin-bottom: 20px;
+        }
+        .email {
+            font-weight: 600;
+            color: #2563eb;
+        }
+        .button {
+            display: inline-block;
+            padding: 12px 24px;
+            background-color: #ef4444;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            margin-right: 10px;
+        }
+        .button-secondary {
+            background-color: #6b7280;
+        }
+        .button:hover {
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Unsubscribe from Newsletter</h1>
+        <p>Are you sure you want to unsubscribe <span class="email">{{ subscriber.email }}</span> from our newsletter?</p>
+        <p>You will no longer receive emails about:</p>
+        <ul>
+            {% if subscriber.subscribe_to_blog %}<li>New blog posts</li>{% endif %}
+            {% if subscriber.subscribe_to_case_studies %}<li>New case studies</li>{% endif %}
+        </ul>
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="button">Unsubscribe</button>
+            <a href="/" class="button button-secondary">Cancel</a>
+        </form>
+    </div>
+</body>
+</html>

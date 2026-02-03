@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags %}
+
+{% block content %}
+<div class="min-h-screen">
+    <!-- Main Content -->
+    <main class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12">
+        <header class="mb-12">
+            <h1 class="text-4xl font-bold text-gray-900 mb-4">{{ page.title }}</h1>
+            {% if page.intro %}
+                <p class="text-xl text-gray-600">{{ page.intro }}</p>
+            {% endif %}
+        </header>
+
+        {% if case_studies %}
+        <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+            {% for case in case_studies %}
+            <a href="{% pageurl case %}" class="group block bg-white border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg transition-shadow">
+                <div class="p-6">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-2 group-hover:text-primary">{{ case.title }}</h2>
+                    {% if case.tagline %}
+                        <p class="text-gray-600">{{ case.tagline }}</p>
+                    {% endif %}
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-gray-600">No case studies yet.</p>
+        {% endif %}
+    </main>
+
+    {% include "includes/footer.html" %}
+</div>
+{% endblock %}

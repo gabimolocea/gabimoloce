@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags %}
+
+{% block content %}
+<div class="min-h-screen">
+    <!-- Main Content -->
+    <main>
+        <article class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-12">
+            <header class="mb-8">
+                <h1 class="text-4xl font-bold text-gray-900 mb-4">{{ page.title }}</h1>
+                {% if page.intro %}
+                    <p class="text-xl text-gray-600 mb-8">{{ page.intro }}</p>
+                {% endif %}
+            </header>
+
+            {% if page.email or page.phone or page.address %}
+            <div class="bg-gray-50 rounded-lg p-6 mb-8">
+                {% if page.email %}
+                    <p class="mb-2"><span class="font-semibold">Email:</span> <a href="mailto:{{ page.email }}" class="text-primary hover:underline">{{ page.email }}</a></p>
+                {% endif %}
+                {% if page.phone %}
+                    <p class="mb-2"><span class="font-semibold">Phone:</span> <a href="tel:{{ page.phone }}" class="text-primary hover:underline">{{ page.phone }}</a></p>
+                {% endif %}
+                {% if page.address %}
+                    <p class="mb-0"><span class="font-semibold">Address:</span> {{ page.address|linebreaks }}</p>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            {% for block in page.body %}
+                {% include_block block %}
+            {% endfor %}
+        </article>
+    </main>
+
+    {% include "includes/footer.html" %}
+</div>
+{% endblock %}

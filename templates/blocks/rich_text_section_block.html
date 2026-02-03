@@ -1,0 +1,10 @@
+{% load wagtailcore_tags %}
+
+<div class="py-8">
+    {% if self.heading %}
+        <h2 class="text-3xl font-bold text-gray-900 mb-4">{{ self.heading }}</h2>
+    {% endif %}
+    <div class="prose prose-lg max-w-none">
+        {{ self.content|richtext }}
+    </div>
+</div>

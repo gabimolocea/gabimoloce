@@ -1,0 +1,10 @@
+{% load wagtailembeds_tags %}
+
+<div class="py-8">
+    <div class="aspect-video rounded-lg overflow-hidden bg-gray-100">
+        {% embed self.video_url %}
+    </div>
+    {% if self.caption %}
+        <p class="mt-2 text-sm text-gray-600 text-center">{{ self.caption }}</p>
+    {% endif %}
+</div>

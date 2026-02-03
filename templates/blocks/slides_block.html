@@ -1,0 +1,56 @@
+{% load wagtailcore_tags wagtailimages_tags %}
+
+<div class="py-8" x-data="slides()" data-case-study-slides>
+    {% if self.heading %}
+        <h2 class="text-3xl font-bold text-gray-900 mb-6">{{ self.heading }}</h2>
+    {% endif %}
+    
+    <div class="relative bg-gray-50 rounded-lg p-8">
+        <!-- Slides Content -->
+        <div class="min-h-[400px]">
+            {% for slide in self.slides %}
+                <div 
+                    x-show="currentSlide === {{ forloop.counter0 }}"
+                    x-transition:enter="transition ease-out duration-300"
+                    x-transition:enter-start="opacity-0 transform translate-x-4"
+                    x-transition:enter-end="opacity-100 transform translate-x-0"
+                    x-transition:leave="transition ease-in duration-200"
+                    x-transition:leave-start="opacity-100"
+                    x-transition:leave-end="opacity-0"
+                    class="space-y-4"
+                    data-slide-index="{{ forloop.counter0 }}"
+                    data-key-findings="{% if slide.key_findings %}{{ slide.key_findings|join:' • ' }}{% endif %}"
+                >
+                    {% if slide.image %}
+                        {% image slide.image fill-800x400 class="w-full h-64 object-cover rounded-lg mb-4" %}
+                    {% endif %}
+                    
+                    <h3 class="text-2xl font-bold text-gray-900">{{ slide.title }}</h3>
+                    
+                    <div class="prose prose-lg max-w-none">
+                        {{ slide.content|richtext }}
+                    </div>
+                    
+                    {% if slide.details %}
+                        <button 
+                            @click="toggleDetails({{ forloop.counter0 }})"
+                            class="text-primary hover:underline font-medium"
+                        >
+                            <span x-show="!showDetails[{{ forloop.counter0 }}]">Show details ↓</span>
+                            <span x-show="showDetails[{{ forloop.counter0 }}]">Hide details ↑</span>
+                        </button>
+                        
+                        <div 
+                            x-show="showDetails[{{ forloop.counter0 }}]"
+                            x-transition
+                            class="mt-4 p-4 bg-white rounded-lg prose max-w-none"
+                        >
+                            {{ slide.details|richtext }}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+        
+    </div>
+</div>

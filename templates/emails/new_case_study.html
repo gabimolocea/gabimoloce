@@ -1,0 +1,38 @@
+{% extends "emails/base.html" %}
+{% load static %}
+
+{% block title %}New Case Study: {{ case_study.title }}{% endblock %}
+
+{% block header_title %}New Case Study Published{% endblock %}
+
+{% block content %}
+<h2>{{ case_study.title }}</h2>
+
+{% if case_study.tagline %}
+<p>{{ case_study.tagline }}</p>
+{% endif %}
+
+<p>I just published a new case study that I think you'll find interesting.</p>
+
+{% if case_study.thumbnail %}
+<div style="margin: 30px 0;">
+    <img src="{{ domain }}{{ case_study.thumbnail.file.url }}" 
+         alt="{{ case_study.title }}"
+         style="max-width: 100%; height: auto; border-radius: 8px;">
+</div>
+{% endif %}
+
+<div style="text-align: center;">
+    <a href="{{ domain }}{{ case_study.url }}" class="button">
+        Read Case Study
+    </a>
+</div>
+
+<hr class="divider">
+
+{% if case_study.category %}
+<p style="color: #6b7280; font-size: 14px;">
+    <strong>Category:</strong> {{ case_study.category }}
+</p>
+{% endif %}
+{% endblock %}

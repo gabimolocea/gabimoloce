@@ -1,0 +1,21 @@
+{% block subject %}New Case Study: {{ case_study.title }}{% endblock %}
+
+{{ case_study.title }}
+
+{% if case_study.tagline %}{{ case_study.tagline }}{% endif %}
+
+I just published a new case study that I think you'll find interesting.
+
+Read the full case study here:
+{{ domain }}{{ case_study.url }}
+
+---
+
+{% if case_study.category %}Category: {{ case_study.category }}{% endif %}
+
+---
+
+You're receiving this email because you subscribed to case study updates.
+Unsubscribe: {{ unsubscribe_url }}
+
+© {% now "Y" %} {{ site_name }}. All rights reserved.

@@ -1,0 +1,47 @@
+{% load settings_tags %}
+
+<!-- Footer -->
+<footer class="border-t border-gray-200 bg-white mt-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12">
+        {% footer_content as content %}
+        {% footer_links as links %}
+        
+        {% if content or links %}
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+                <!-- Footer Content -->
+                <div>
+                    {% if content %}
+                        <div class="text-gray-600 prose prose-sm max-w-none">
+                            {{ content|safe }}
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <!-- Footer Links -->
+                <div>
+                    {% if links %}
+                        <div class="grid grid-cols-2 gap-4">
+                            {% for link in links %}
+                                <a href="{{ link.url }}" 
+                                   {% if link.open_in_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}
+                                   class="text-gray-600 hover:text-gray-900 transition-colors">
+                                    {{ link.title }}
+                                </a>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+        
+        <!-- Copyright -->
+        {% footer_copyright as copyright %}
+        <div class="{% if content or links %}border-t border-gray-200 pt-8{% endif %}">
+            {% if copyright %}
+                <p class="text-gray-600 text-sm text-center">{{ copyright }}</p>
+            {% else %}
+                <p class="text-gray-600 text-sm text-center">&copy; {% now "Y" %} All rights reserved.</p>
+            {% endif %}
+        </div>
+    </div>
+</footer>

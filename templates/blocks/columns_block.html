@@ -1,0 +1,11 @@
+{% load wagtailcore_tags %}
+
+<div class="py-8">
+    <div class="grid grid-cols-1 md:grid-cols-{{ self.columns|length }} gap-6">
+        {% for column in self.columns %}
+            <div class="prose max-w-none">
+                {{ column.content|richtext }}
+            </div>
+        {% endfor %}
+    </div>
+</div>

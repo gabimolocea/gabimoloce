@@ -1,0 +1,28 @@
+{% load wagtailcore_tags %}
+
+<div class="py-8 
+    {% if self.background == 'gray' %}bg-gray-50
+    {% elif self.background == 'primary' %}bg-primary text-white
+    {% elif self.background == 'dark' %}bg-gray-900 text-white
+    {% else %}bg-white{% endif %}
+    rounded-lg">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {% if self.heading %}
+            <h2 class="text-3xl font-bold mb-8 
+                {% if self.background == 'primary' or self.background == 'dark' %}text-white
+                {% else %}text-gray-900{% endif %}">
+                {{ self.heading }}
+            </h2>
+        {% endif %}
+        
+        <div class="{% if self.columns == '1' %}space-y-4
+            {% elif self.columns == '2' %}grid grid-cols-1 md:grid-cols-2 gap-4
+            {% elif self.columns == '3' %}grid grid-cols-1 md:grid-cols-3 gap-4
+            {% elif self.columns == '4' %}grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4
+            {% endif %}">
+            {% for block in self.content %}
+                {% include_block block %}
+            {% endfor %}
+        </div>
+    </div>
+</div>

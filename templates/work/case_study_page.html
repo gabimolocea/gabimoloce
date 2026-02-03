@@ -1,0 +1,391 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags settings_tags %}
+
+{% block extra_css %}
+<style>
+    /* Hide global nav on case study pages */
+    nav { display: none; }
+
+    /* Case study fade-in */
+    .case-study-fade {
+        animation: caseStudyFadeIn 0.6s ease-out;
+    }
+
+    .case-study-fade-out {
+        animation: caseStudyFadeOut 0.35s ease-in forwards;
+    }
+
+    @keyframes caseStudyFadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(8px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes caseStudyFadeOut {
+        from {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        to {
+            opacity: 0;
+            transform: translateY(8px);
+        }
+    }
+
+    .case-study-progress {
+        position: relative;
+        padding-top: 20px;
+    }
+
+    .case-study-progress-bar {
+        height: 12px;
+        border-radius: 0;
+        background: #e5e7eb;
+        margin-bottom: 1px;
+        position: relative;
+    }
+
+    .case-study-progress-fill {
+        height: 12px;
+        border-radius: 0;
+        background: #bfdbfe;
+    }
+
+    .case-study-pin {
+        width: 16px;
+        height: 16px;
+        border-radius: 9999px;
+        background: #2563eb;
+        border: 2px solid #93c5fd;
+        box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.6);
+        animation: caseStudyPinPulse 1.6s ease-out infinite;
+    }
+
+    .case-study-pin--active {
+        background: #1d4ed8;
+    }
+
+    @keyframes caseStudyPinPulse {
+        0% {
+            box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.6);
+        }
+        70% {
+            box-shadow: 0 0 0 8px rgba(37, 99, 235, 0);
+        }
+        100% {
+            box-shadow: 0 0 0 0 rgba(37, 99, 235, 0);
+        }
+    }
+
+    .case-study-pin-wrap {
+        position: absolute;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        cursor: pointer;
+        background: none;
+        border: none;
+        padding: 0;
+    }
+
+    .case-study-pin-tooltip {
+        position: absolute;
+        background: #111827;
+        color: #fff;
+        padding: 6px 10px;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        white-space: nowrap;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease;
+        z-index: 10;
+    }
+
+    /* Top placement */
+    .case-study-pin-tooltip[data-tooltip-placement="top"] {
+        bottom: calc(100% + 12px);
+        left: 50%;
+        transform: translate(-50%, 0);
+    }
+
+    .case-study-pin-wrap:hover .case-study-pin-tooltip[data-tooltip-placement="top"] {
+        opacity: 1;
+    }
+
+    /* Right placement */
+    .case-study-pin-tooltip[data-tooltip-placement="right"] {
+        left: calc(100% + 12px);
+        top: 50%;
+        transform: translateY(-50%);
+    }
+
+    .case-study-pin-wrap:hover .case-study-pin-tooltip[data-tooltip-placement="right"] {
+        opacity: 1;
+    }
+
+    /* Left placement */
+    .case-study-pin-tooltip[data-tooltip-placement="left"] {
+        right: calc(100% + 12px);
+        top: 50%;
+        transform: translateY(-50%);
+    }
+
+    .case-study-pin-wrap:hover .case-study-pin-tooltip[data-tooltip-placement="left"] {
+        opacity: 1;
+    }
+
+    .case-study-pin-tooltip::after {
+        content: '';
+        position: absolute;
+        width: 0;
+        height: 0;
+        border-style: solid;
+    }
+
+    /* Arrow for top placement */
+    .case-study-pin-tooltip[data-tooltip-placement="top"]::after {
+        top: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        border-width: 6px 6px 0 6px;
+        border-color: #111827 transparent transparent transparent;
+    }
+
+    /* Arrow for right placement */
+    .case-study-pin-tooltip[data-tooltip-placement="right"]::after {
+        right: 100%;
+        top: 50%;
+        transform: translateY(-50%);
+        border-width: 6px 6px 6px 0;
+        border-color: transparent #111827 transparent transparent;
+    }
+
+    /* Arrow for left placement */
+    .case-study-pin-tooltip[data-tooltip-placement="left"]::after {
+        left: 100%;
+        top: 50%;
+        transform: translateY(-50%);
+        border-width: 6px 0 6px 6px;
+        border-color: transparent transparent transparent #111827;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- FULLSCREEN READER LAYOUT -->
+<div class="h-screen flex flex-col overflow-hidden case-study-fade">
+    <!-- Case Study Header -->
+    <header class="sticky top-0 z-50 bg-white border-b border-gray-200 w-full">
+        <div class="w-full px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3 min-w-0">
+                    {% site_logo as logo %}
+                    <a href="/" class="flex items-center gap-3 min-w-0">
+                        {% if logo %}
+                            <img src="{{ logo.file.url }}" alt="Logo" class="h-8 w-auto">
+                        {% endif %}
+                        <span class="text-lg font-semibold text-gray-900 truncate max-w-[60vw] sm:max-w-[50vw] md:max-w-none">
+                            {{ page.title }}
+                        </span>
+                    </a>
+                </div>
+                <a href="/work/" data-close-case-study class="text-gray-600 hover:text-gray-900 transition-colors" aria-label="Close case study">
+                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </a>
+            </div>
+        </div>
+    </header>
+    <!-- Scrollable Main Content -->
+    <main class="flex-1 overflow-y-auto pb-24">
+        <article class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-12">
+            <header class="mb-8">
+                <h1 class="text-4xl font-bold text-gray-900 mb-4">{{ page.title }}</h1>
+                {% if page.tagline %}
+                    <p class="text-xl text-gray-600">{{ page.tagline }}</p>
+                {% endif %}
+            </header>
+
+            {% for block in page.body %}
+                {% include_block block %}
+            {% endfor %}
+        </article>
+    </main>
+
+    <!-- Sticky Bottom Action Bar -->
+    <div class="fixed bottom-16 inset-x-0 w-full" style="z-index: 60;">
+        <div class="hidden" data-slide-progress>
+            <div class="case-study-progress">
+                <div class="case-study-progress-bar relative overflow-visible">
+                    <div class="case-study-progress-fill absolute left-0 top-0" data-slide-progress-bar style="width: 0%;"></div>
+                    <div class="absolute left-0 right-0" style="top: -2px; height: 24px;" data-slide-pins></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="fixed bottom-0 inset-x-0 z-50 bg-white safe-bottom w-full">
+        <div class="w-full px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex items-center justify-end">
+                <div class="flex gap-4" data-slide-controls>
+                    <button type="button" data-slide-nav="prev" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                        ← Previous
+                    </button>
+                    <button type="button" data-slide-nav="next" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                        Next →
+                    </button>
+                </div>
+            </div>
+        </div>
+    </footer>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    (function () {
+        const root = document.querySelector('.case-study-fade');
+        if (!root) return;
+
+        const closeLinks = document.querySelectorAll('[data-close-case-study]');
+        closeLinks.forEach((link) => {
+            link.addEventListener('click', (event) => {
+                event.preventDefault();
+                const href = link.getAttribute('href');
+                root.classList.add('case-study-fade-out');
+                setTimeout(() => {
+                    window.location.href = href;
+                }, 350);
+            });
+        });
+
+        const slidesEl = document.querySelector('[data-case-study-slides]');
+        const controls = document.querySelector('[data-slide-controls]');
+        const prevButton = document.querySelector('[data-slide-nav="prev"]');
+        const nextButton = document.querySelector('[data-slide-nav="next"]');
+        const progressWrap = document.querySelector('[data-slide-progress]');
+        const progressBar = document.querySelector('[data-slide-progress-bar]');
+        const pinsContainer = document.querySelector('[data-slide-pins]');
+
+        if (!slidesEl || !controls || !prevButton || !nextButton || !progressWrap || !progressBar || !pinsContainer) {
+            if (controls) {
+                controls.classList.add('hidden');
+            }
+            if (progressWrap) {
+                progressWrap.classList.add('hidden');
+            }
+            return;
+        }
+
+        const slideItems = Array.from(slidesEl.querySelectorAll('[data-slide-index]'));
+        const totalSlides = slideItems.length;
+
+        if (totalSlides <= 1) {
+            controls.classList.add('hidden');
+            progressWrap.classList.add('hidden');
+            return;
+        }
+
+        progressWrap.classList.remove('hidden');
+
+        const pinElements = slideItems
+            .map((item, index) => ({
+                index,
+                labelText: (item.dataset.keyFindings || '').trim(),
+            }))
+            .filter((pin) => pin.labelText.length > 0)
+            .map((pin) => {
+                const pinWrap = document.createElement('button');
+                pinWrap.type = 'button';
+                pinWrap.className = 'case-study-pin-wrap absolute -translate-x-1/2';
+                pinWrap.dataset.ratio = (pin.index / (totalSlides - 1)).toString();
+                pinWrap.dataset.slideIndex = pin.index;
+
+                const tooltip = document.createElement('span');
+                tooltip.textContent = pin.labelText;
+                tooltip.className = 'case-study-pin-tooltip';
+                tooltip.setAttribute('data-tooltip-placement', 'top');
+
+                const dot = document.createElement('span');
+                dot.className = 'case-study-pin';
+
+                pinWrap.appendChild(tooltip);
+                pinWrap.appendChild(dot);
+
+                pinWrap.addEventListener('click', () => {
+                    slidesEl.dispatchEvent(new CustomEvent('slides:go', { bubbles: true, detail: { index: pin.index } }));
+                });
+
+                pinsContainer.appendChild(pinWrap);
+                return { pinWrap, dot, slideIndex: pin.index };
+            });
+
+        const positionPins = () => {
+            const available = Math.max(0, pinsContainer.clientWidth - 32);
+            const screenMid = window.innerWidth / 2;
+            
+            pinElements.forEach(({ pinWrap }) => {
+                const ratio = Number(pinWrap.dataset.ratio || 0);
+                const leftPx = 16 + ratio * available;
+                pinWrap.style.left = `${leftPx}px`;
+
+                // Get absolute position of pinpoint on screen
+                const pinWrapRect = pinWrap.getBoundingClientRect();
+                const pinAbsoluteX = pinWrapRect.left + pinWrapRect.width / 2;
+
+                // Determine tooltip placement based on which half of screen
+                const tooltip = pinWrap.querySelector('.case-study-pin-tooltip');
+                if (tooltip) {
+                    if (pinAbsoluteX < screenMid) {
+                        // Pinpoint in left half: tooltip on the right
+                        tooltip.setAttribute('data-tooltip-placement', 'right');
+                    } else {
+                        // Pinpoint in right half: tooltip on the left
+                        tooltip.setAttribute('data-tooltip-placement', 'left');
+                    }
+                }
+            });
+        };
+
+        const updateButtons = (current, total) => {
+            prevButton.disabled = current <= 0;
+            nextButton.disabled = current >= total - 1;
+        };
+
+        const updateProgress = (current, total) => {
+            const ratio = total > 1 ? (current / (total - 1)) : 0;
+            progressBar.style.width = `${ratio * 100}%`;
+            pinElements.forEach(({ dot, slideIndex }) => {
+                const isActive = slideIndex === current;
+                dot.classList.toggle('case-study-pin--active', isActive);
+            });
+        };
+
+        prevButton.addEventListener('click', () => {
+            slidesEl.dispatchEvent(new CustomEvent('slides:prev', { bubbles: true }));
+        });
+
+        nextButton.addEventListener('click', () => {
+            slidesEl.dispatchEvent(new CustomEvent('slides:next', { bubbles: true }));
+        });
+
+        slidesEl.addEventListener('slides:change', (event) => {
+            const { current, total } = event.detail || {};
+            if (typeof current === 'number' && typeof total === 'number') {
+                updateButtons(current, total);
+                updateProgress(current, total);
+            }
+        });
+
+        positionPins();
+        window.addEventListener('resize', positionPins);
+    })();
+</script>
+{% endblock %}
